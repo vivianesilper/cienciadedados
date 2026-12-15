@@ -107,6 +107,15 @@ Registro das decisões tomadas ao longo do projeto: o que foi feito, por quê e 
 - **Tema de cores:** `tema_forecast.json`, com uma paleta categórica de 8 cores em ordem segura para daltonismo, uma escala divergente vermelho → cinza → azul para o mapa de variação, cores de status reservadas para KPIs e fundo cinza claro. As instruções estão na seção 6 do `POWERBI.md`.
 - **Automação:** o agente quinzenal passou a rodar também o `06_powerbi.ipynb`. Mudanças nos Parquet acompanham as dos CSVs e, sozinhas, não contam como dado novo.
 
+## 2026-12-15 — Falha na atualização automática
+
+- **Notebook:** `05_idosos.ipynb` (os notebooks 01 a 04 rodaram sem erro; o 06 não foi executado de forma válida, pois depende da saída do 05).
+- **Célula:** a de download do Banco Mundial (4ª célula, índice 3), que chama `urllib.request.urlopen(url, timeout=60)` na API `https://api.worldbank.org/v2/country/all/indicator/...`.
+- **Mensagem:** `TimeoutError: The read operation timed out` (leitura da resposta SSL excedeu os 60 s). Em seguida, o 06 falhou com `FileNotFoundError: data/idosos_65mais_banco_mundial.csv`, porque o CSV havia sido apagado para forçar um novo download e o 05 não o recriou.
+- **Causa provável:** lentidão ou indisponibilidade momentânea da API do Banco Mundial (ou do proxy de rede do ambiente). Uma consulta simples feita logo depois, para um único país, respondeu com HTTP 200; a consulta completa (`country/all`) pode ser pesada e estourar o limite de 60 s.
+- **O que foi feito:** nada foi corrigido. Os dados, os notebooks e a lógica não foram alterados, e a pasta de trabalho foi restaurada para o estado da `main`. Nenhuma conferência do passo 5 foi feita.
+- **Decisão para a usuária:** reexecutar o agente (`fire_trigger`) e ver se o erro se repete, ou aumentar o `timeout` / incluir tentativas automáticas no download do 05.
+
 ## Próximos passos
 1. Acompanhar a primeira execução automática (1º/11) e revisar os PRs que o agente abrir.
 2. Montar o dashboard no Power BI seguindo o [`POWERBI.md`](POWERBI.md).
