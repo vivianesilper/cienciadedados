@@ -107,6 +107,32 @@ Registro das decisões tomadas ao longo do projeto: o que foi feito, por quê e 
 - **Tema de cores:** `tema_forecast.json`, com uma paleta categórica de 8 cores em ordem segura para daltonismo, uma escala divergente vermelho → cinza → azul para o mapa de variação, cores de status reservadas para KPIs e fundo cinza claro. As instruções estão na seção 6 do `POWERBI.md`.
 - **Automação:** o agente quinzenal passou a rodar também o `06_powerbi.ipynb`. Mudanças nos Parquet acompanham as dos CSVs e, sozinhas, não contam como dado novo.
 
+## 2027-01-01 — Atualização automática
+
+Execução quinzenal do agente (notebooks 01 → 06 sem erros; todos os `assert` passaram, inclusive chaves e órfãos do 06). O CSV principal e a previsão não mudaram; mudaram **revisões retroativas** nos dados de 65+ do Banco Mundial.
+
+| Item | Antes | Depois |
+|---|---|---|
+| Anos no CSV do Banco Mundial | 1970–2024 | 1970–2024 (sem anos novos) |
+| Linhas do CSV do Banco Mundial | 14.355 | 14.355 |
+| Linhas com `idosos_65mais` revisado | — | 536 (56 códigos, incluindo agregados; de 1972 a 2024) |
+| Idosos no mundo, 2022 (agregado WLD) | 778.023.669 | 778.144.328 |
+| Idosos no mundo, 2000 (agregado WLD) | 421.192.302 | 421.191.916 |
+| Soma dos 214 países, idosos 2022 | 773.758.291 | 773.878.950 |
+| % de idosos 2022 (soma dos 214 países) | 9,737% | 9,739% |
+| Maior mudança no % de idosos 2022 de um país/agregado | — | 0,002 p.p. (nenhum acima de 1 p.p.) |
+| Portugal, idosos 2022 | 2.471.685 | 2.549.874 (+3,2%; o % não mudou, o que sugere inconsistência na fonte) |
+| Catar, idosos 2022 | 36.966 | 40.790 (+10,3%) |
+| Geórgia, idosos 2022 | 560.102 | 573.539 (+2,4%) |
+| Crescimento dos idosos 2000–2022, Portugal | +48,9% | +53,6% |
+| Crescimento dos idosos 2000–2022, Geórgia | +10,7% | +13,4% |
+
+- **Rankings do `05_idosos.ipynb`:** inalterados (10 que mais cresceram e 10 que mais encolheram na mesma ordem; idosos cresceram em 213 de 214 países; fatia cresceu em 191; mediana de idosos 20,4% vs 2,5%).
+- **Previsão:** população mundial de 2030 = 8,600 bi (dentro da faixa de 8,3 a 8,9 bi); `forecast_populacao.csv` e `forecast_anual_2022_2027.csv` idênticos.
+- **Parquet:** `dim_ano`, `dim_pais` e `fato_populacao` com conteúdo igual ao da `main`; `fato_idosos` e `fato_crescimento_idosos` mudaram por causa das revisões acima.
+- **PNGs:** só diferem nos bytes (renderização); não foram incluídos no commit.
+- **README:** nenhum número citado mudou.
+
 ## Próximos passos
 1. Acompanhar a primeira execução automática (1º/11) e revisar os PRs que o agente abrir.
 2. Montar o dashboard no Power BI seguindo o [`POWERBI.md`](POWERBI.md).
